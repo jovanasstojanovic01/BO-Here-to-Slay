@@ -1,0 +1,152 @@
+<app-win *ngIf="win" ></app-win>
+<div *ngIf="!win" class="pageContainer">
+<div class="pulsingImage"></div>
+<div *ngIf="(this.magicCard$ | async)" [ngClass]="{'showMagicCard':true}">
+    <div [ngStyle]="{'box-shadow': 
+    TurnForSpecialCards((playCard$ | async))==1 ? 
+    '0 0 0 2px #4fc3dc, 0 0 20px #4fc3dc, 0 0 40px #4fc3dc' : 
+    '0 0 0 2px #ff2d75, 0 0 20px #ff2d75, 0 0 40px #ff2d75',
+    'height': '320px',
+    'width': '200px',
+    'background-image':getSoecialCardUrl(this.playCard$.getValue()!.imageURL),
+    'background-size':'cover',
+    'background-position':'center',
+    'margin-bottom': '5%',
+    'border': TurnForSpecialCards((playCard$ | async))==1 ? '2px solid #4fc3dc' : '2px solid #ff2d75'}">
+    </div>
+</div>
+    <div class="leftSideContainer">
+        <div class="sideCards">
+            <div class="monsterCards"  (click)="offPickedImage()">
+                <div *ngFor="let i of range(monsterNumber)" [ngClass]="{'monster':true, 'pickCard':this.showPickedMonster&&!this.chosen, 'disable':this.chosen}" (mouseover)="onMonsterHover(i)" (mouseleave)="onMonsterLeave()" (click)="chooseMonster(i)">
+                    <div class="prompt" *ngIf="monsterAttack[i]">
+                        <label>
+                            Do you want to attack the monster?
+                        </label>
+                        <div>
+                            <label id="yes" (click)="Attack(i)">
+                                YES
+                            </label>
+                            <label id="no" (click)="DontAttack(i)">
+                                NO
+                            </label>
+                        </div>
+                    </div>
+                    <label [ngClass]="{'monsterImage':true}" *ngIf="!monsterAttack[i]">
+                        <img [ngClass]="{'pickCard':this.showPickedMonster&&!this.chosen, 'disable':this.chosen}" [src]="(session$ | async)!.monsters[i].imageURL" alt="Image" />
+                        <!-- {{(session$ | async)!.monsters[i].name}} -->
+                    </label>
+                </div>
+            </div>
+            <div class="actionPointsDiv">
+                <div [ngStyle]="{'background-color': getActionPoints((session$ | async))!>=1 ? (Turn((session$ | async))==1 ? '#4fc3dc':'#ff2d75') : '#43434382'}"></div>
+                <div [ngStyle]="{'background-color': getActionPoints((session$ | async))!>=2 ? (Turn((session$ | async))==1 ? '#4fc3dc':'#ff2d75') : '#43434382'}"></div>
+                <div [ngStyle]="{'background-color': getActionPoints((session$ | async))!>=3 ? (Turn((session$ | async))==1 ? '#4fc3dc':'#ff2d75') : '#43434382'}"></div>
+            </div>
+            <div class="playCardPiles">
+                <div class="freshPile" (click)="DrawCard()">
+                    
+                </div>
+                <div class="discardPile">
+                    
+                </div>
+                <div [ngClass]="{'pickedCard': true, 'show': showPickedCard&&Turn((session$|async))==1}" [ngStyle]="{'background-image':pickedCardDisplay((session$ | async), selectedValue, isInHand)}">
+                    <!-- {{pickedCardDisplay((session$ | async), selectedValue, isInHand)}} -->
+                </div>
+                <div [ngClass]="{'pickedMonster': true, 'showMonster': showPickedMonster&&Turn((session$|async))==1}" [ngStyle]="{'background-image':pickedMonsterDisplay((session$ | async), selectedValue)}">
+                    <!-- {{pickedMonsterDisplay((session$ | async), selectedValue)}} -->
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    <div class="centerContainer">
+        <div class="board">
+            <div class="opponentSection"  (click)="offPickedImage()">
+                
+
+                <div class="boardContainer">
+
+                    <div [ngClass]="{'playCard':true}"  *ngFor="let i of range(7)">
+                     <div  [ngClass]="{'actualCardOnBoard':true, 'selectedCardOnBoard':selectedDestroyCards!=null && !canSelectDesroyCard(i)}" *ngIf="canCardShow((session$ | async)!.opponent?.field,i)" (click)="SelectForDestroy(i)" [ngStyle]="{'background-image':showBoardPlayerCard((session$|async)!.opponent!.field, i)}">
+                      
+                     </div>
+                    </div>
+                    
+                    <div class="monsterBordContainer">
+                        <div class="monsterWon">
+                            Monsters slain: {{(session$|async)!.opponent!.defeatedMonsters}}
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="multipleFunctionDiv">
+                    <div class="opponentHand">
+                        <div class="container">
+                            <div *ngFor="let i of range((session$ | async)!.opponent?.handSize || 0)" class="card" [style.--i]="i-NumberOfMonsterCards((session$ | async)!.opponent?.handSize)/2" ></div>
+                        </div>
+                    </div>
+                    <div class="additionalOpponentDataSection">
+                        <div class="opponentDice">
+                            <div class="dices">
+                                <img [ngClass]="{'diceImg': true, 'rotate-animation': rotateOppDiv}" [src]="'assets/dice/opponentDice' + ReturnDices((session$ | async))[0] + '.png'" alt="Dice {{ReturnDices((session$ | async))[0]}}">
+                                <img [ngClass]="{'diceImg': true, 'rotate-animation': rotateOppDiv}" [src]="'../../assets/dice/opponentDice' + ReturnDices((session$ | async))[1] + '.png'" alt="Dice {{ReturnDices((session$ | async))[1]}}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            <div class="MessageDiv">
+                {{DialogText(player$|async)}}
+            </div>
+            <div class="playerSection">
+                <div class="boardContainer">
+
+                    <div [ngClass]="{'playCard':true}"  *ngFor="let i of range(7)">
+                        <div [ngClass]="{'actualCardOnBoard':true, 'selectedCardOnBoard':selectedCards!=null && !canSelectCard(i)}" *ngIf="canCardShow((session$ | async)!.player.field,i)" (mouseover)="onCardHover(i, false)" (mouseleave)="onCardLeave()" (click)="rollForPickedCard(i)"  [ngStyle]="{'background-image':showBoardPlayerCard((session$ | async)!.player.field, i)}">
+                            <!-- {{showBoardPlayerCard((session$ | async)!.player.field, i)}} -->
+                        </div>
+                    </div>
+                    <div class="monsterBordContainer">
+                        <div class="monsterWon">
+                            Monsters slain: {{(session$|async)!.player!.defeatedMonsters}}
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="multipleFunctionDiv">
+                    <div class="hand">
+                        <div class="container">
+                            <div [ngClass]="{
+                                'card':true, 'pickCard':this.showPickedCard&&!this.chosen, 'selectedForDiscard':selectedDiscardCards!=null&&!canSelectDiscardCard(i)}" 
+                                *ngFor="let i of range(NumberOfCards((session$ | async)))" 
+                                [style.--i]="i-NumberOfCards((session$ | async))/2" (mouseover)="onCardHover(i, true)" (mouseleave)="onCardLeave()" (click)="openPrompt(session$.getValue()!.player.hand, i)"  [ngStyle]="{'background-image':getUrl((session$ | async),i)}">
+                                <!-- {{((session$ | async)!.player.hand)![i].name}} -->
+                                 <div class="activateDiv" *ngIf="activateDiv(session$ | async, i)">
+                                    <div id="yes" (click)="chooseCard(session$.getValue()!.player.hand, i, false)">
+                                        PLAY
+                                    </div>
+                                    <div id="yes" (click)="ChooseAndRoll(session$.getValue()!.player.hand, i)">
+                                        PLAY and ACTIVATE
+                                    </div>
+                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="additionalDataSection">
+                        <div [ngClass]="{'myDice': true, 'hover-enabled': this.chosen}">
+                            <div class="dices" [ngStyle]="{'cursor': this.chosen ? 'pointer':'auto'}">
+                                <img [ngClass]="{'diceImg': true, 'rotate-animation': rotateDiv}" [src]="'assets/dice/playerDice' + playerDice[0] + '.png'" alt="Dice 1">
+                                <img [ngClass]="{'diceImg': true, 'rotate-animation': rotateDiv}" [src]="'../../assets/dice/playerDice' + playerDice[1] + '.png'" alt="Dice 2">
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+</div>

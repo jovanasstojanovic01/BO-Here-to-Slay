@@ -1,0 +1,65 @@
+POST http://localhost:3000/card
+Content-Type: application/json
+
+{
+  "name": "Warrior Name",
+  "description": "Draw 2 cards",
+  "imageURL": "dragon.jpg",
+  "class": "Warrior",
+  "victoryRoll": 4,
+  "effects": ["Draw;2;self"]
+}
+
+### Mage hero post
+POST http://localhost:3000/card
+Content-Type: application/json
+
+{
+  "name": "Mage Name",
+  "description": "Sacrifice 2 cards",
+  "imageURL": "mage.jpg",
+  "class": "Mage",
+  "victoryRoll": 4,
+  "effects": ["Sacrifice;2;self"]
+}
+
+
+### Post Magic
+POST http://localhost:3000/card
+Content-Type: application/json
+
+{
+  "name": "Magic Name",
+  "description": "Draw 2 cards",
+  "imageURL": "magic.jpg",
+  "effects": ["Draw;2;self"]
+}
+
+### Post Challenge
+POST http://localhost:3000/card
+Content-Type: application/json
+
+{
+  "name": "Challenge Name",
+  "description": "Normal challenge",
+  "imageURL": "default_challenge.jpg",
+  "modifier": 0
+}
+
+### Post Monster
+POST http://localhost:3000/card
+Content-Type: application/json
+
+{
+  "name": "Monster Name",
+  "description": "Big Bad Monster",
+  "imageURL": "dragon.jpg",
+  "victoryRoll": 9,
+  "defeatRoll": 4,
+  "effects": ["Draw;enemy;1"],
+  "requiredHeroes": ["Warrior", "wildcard"]
+}
+
+
+### 
+GET http://localhost:3000/card
